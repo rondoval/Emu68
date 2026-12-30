@@ -26,7 +26,12 @@ __attribute__((aligned(4096)))
 #include "./68040.library.h"
 #include "./mailbox.resource.h"
 #include "./powerpc.library.h"
-#include "./gic400.library.h"
+/* Of emu68-interrupt-library; the gic400.library is a forwarder to interrupt.library */
+#include "./interrupt.library.h"
+#include "./gic-400.intc.h"
+#include "./rp1.intc.h"
+#include "./bcm2712-mip.intc.h"
+#include "./gic400-forwarder.library.h"
 #include "./arm-intc.library.h"
 #include "./cma.resource.h"
 
@@ -36,13 +41,19 @@ static struct {
     uint32_t load_size;
 } roms[] = {
     { devicetree_resource, sizeof(devicetree_resource), 0},
+    /* Before every driver that may open gic400.library when it starts, such as the SD
+       card's: these five have the same priority, so they start in this order */
+    { interrupt_library, sizeof(interrupt_library), 0 },
+    { gic_400_intc, sizeof(gic_400_intc), 0 },
+    { rp1_intc, sizeof(rp1_intc), 0 },
+    { bcm2712_mip_intc, sizeof(bcm2712_mip_intc), 0 },
+    { gic400_forwarder_library, sizeof(gic400_forwarder_library), 0 },
     { unicam_resource, sizeof(unicam_resource), 0 },
     { brcm_sdhc_device, sizeof(brcm_sdhc_device), 0 },
     { brcm_emmc_device, sizeof(brcm_emmc_device), 0 },
     { __68040_library, sizeof(__68040_library), 0 },
     { mailbox_resource, sizeof(mailbox_resource), 0},
     { powerpc_library, sizeof(powerpc_library), 0 },
-    { gic400_library, sizeof(gic400_library), 0 },
     { arm_intc_library, sizeof(arm_intc_library), 0 },
     { cma_resource, sizeof(cma_resource), 0 },
     { NULL, 0, 0 }
